@@ -19,8 +19,8 @@ const scene = new THREE.Scene()
  */
 const textureLoader = new THREE.TextureLoader()
 
-// Create diamond-shaped particle texture
-const createDiamondTexture = () => {
+// Create star-shaped particle texture
+const createStarTexture = () => {
     const canvas = document.createElement('canvas')
     canvas.width = 32
     canvas.height = 32
@@ -29,13 +29,29 @@ const createDiamondTexture = () => {
     // Clear canvas
     context.clearRect(0, 0, 32, 32)
     
-    // Draw diamond shape
+    // Draw star shape (5-pointed star)
     context.fillStyle = 'white'
     context.beginPath()
-    context.moveTo(16, 2)    // Top point
-    context.lineTo(30, 16)   // Right point
-    context.lineTo(16, 30)   // Bottom point
-    context.lineTo(2, 16)    // Left point
+    
+    const centerX = 16
+    const centerY = 16
+    const outerRadius = 14
+    const innerRadius = 6
+    
+    // Calculate star points
+    for (let i = 0; i < 10; i++) {
+        const angle = (i * Math.PI) / 5
+        const radius = i % 2 === 0 ? outerRadius : innerRadius
+        const x = centerX + Math.cos(angle - Math.PI / 2) * radius
+        const y = centerY + Math.sin(angle - Math.PI / 2) * radius
+        
+        if (i === 0) {
+            context.moveTo(x, y)
+        } else {
+            context.lineTo(x, y)
+        }
+    }
+    
     context.closePath()
     context.fill()
     
@@ -43,7 +59,7 @@ const createDiamondTexture = () => {
     return texture
 }
 
-const diamondTexture = createDiamondTexture()
+const starTexture = createStarTexture()
 
 /**
  * Particles
@@ -68,7 +84,7 @@ const particlesMaterial = new THREE.PointsMaterial({
     size: 0.1,
     sizeAttenuation: true,
     transparent: true,
-    alphaMap: diamondTexture,
+    alphaMap: starTexture,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     vertexColors: true
